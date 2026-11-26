@@ -1,4 +1,5 @@
 #![windows_subsystem = "windows"]
+mod design;
 mod direct;
 mod driver_setup;
 mod engine;
@@ -64,6 +65,7 @@ struct App {
     settings: Settings,
     hide: hidhide::Panel,
     updater: update::Panel,
+    logo: egui::TextureHandle,
     tab: usize,
 }
 impl Drop for App {
@@ -109,12 +111,9 @@ impl App {
                 .insert(0, "Segoe".into());
             ctx.set_fonts(fonts);
         }
-        ctx.set_visuals(egui::Visuals::dark());
-        ctx.style_mut(|s| {
-            s.spacing.item_spacing = Vec2::new(10., 8.);
-            s.spacing.button_padding = Vec2::new(12., 6.);
-            s.visuals.selection.bg_fill = Color32::from_rgb(21, 91, 86);
-        });
+        design::theme(ctx);
+        let icon = design::icon();
+        let logo = ctx.load_texture("logo", egui::ColorImage::from_rgba_unmultiplied([64, 64], &icon.rgba), Default::default());
         let mut st = State::default();
         let settings = Settings::load().unwrap_or_else(|e| {
             st.note(format!("Không đọc được hồ sơ ({e}). Đang dùng mặc định."));
@@ -129,6 +128,7 @@ impl App {
             worker,
             hide: Default::default(),
             updater: Default::default(),
+            logo,
             tab: 0,
         }
     }
@@ -147,7 +147,7 @@ impl App {
                 self.settings.profiles.push(p);
                 self.settings.index = self.settings.profiles.len() - 1;
             }
-            if ui.button("Lưu hồ sơ").clicked() {
+            if ui.add(design::primary("Lưu hồ sơ")).clicked() {
                 let msg = match self.settings.save() {
                     Ok(()) => "Đã lưu hồ sơ cho lần mở sau.".into(),
                     Err(e) => format!("Lưu thất bại ({e})."),
@@ -193,7 +193,7 @@ impl App {
     fn devices(&mut self, ui: &mut egui::Ui) {
         let mut s = self.state.lock().unwrap();
         if s.devices.is_empty() {
-            ui.add_space(36.);
+            design::controller(ui, None);
             ui.vertical_centered(|ui| {
                 if s.diagnostic.is_empty(){ui.heading("Đang tìm tay cầm");ui.label("Kết nối DualShock 4 qua USB hoặc Bluetooth. Ứng dụng tự quét lại.");}
                 else{ui.heading("Trạng thái kết nối");ui.label(&s.diagnostic);}
@@ -226,6 +226,7 @@ impl App {
             return;
         };
         ui.separator();
+        design::controller(ui, ready.then_some(&p));
         if !ready {
             ui.label("Đang chờ tín hiệu. Hãy bấm một nút trên tay cầm.");
         }
@@ -258,7 +259,7 @@ impl App {
         } else {
             "Bật giả lập Xbox 360"
         };
-        if ui.add_enabled(ready, egui::Button::new(label)).clicked() {
+        if ui.add_enabled(ready, design::primary(label)).clicked() {
             s.requested = !s.requested;
         }
         ui.label(format!("Hồ sơ đang dùng · {}", s.profile.name));
@@ -267,23 +268,35 @@ impl App {
 impl eframe::App for App {
     fn update(&mut self, ctx: &egui::Context, _: &mut eframe::Frame) {
         ctx.request_repaint_after(Duration::from_millis(33));
-        egui::TopBottomPanel::top("head").show(ctx, |ui| {
-            ui.add_space(8.);
-            ui.horizontal(|ui| {
-                ui.heading(RichText::new("Tay Cầm Việt").color(AQUA));
-                ui.small("DualShock 4 · v0.5");
-            });
-            ui.add_space(5.);
-            ui.horizontal(|ui| {
-                for (i, t) in ["Tay cầm", "Hồ sơ nút", "HidHide", "Nhật ký", "Cập nhật"]
-                    .iter()
-                    .enumerate()
-                {
-                    ui.selectable_value(&mut self.tab, i, *t);
-                }
-            });
-            ui.add_space(4.);
-        });
+        let compact = ctx.screen_rect().width() < 780.;
+        if compact {
+            egui::TopBottomPanel::top("compact-nav")
+                .frame(egui::Frame::new().fill(design::SIDE).inner_margin(9))
+                .show(ctx, |ui| {
+                    ui.horizontal(|ui| {
+                        ui.image((self.logo.id(), egui::vec2(28., 28.)));
+                        ui.strong("Tay Cầm Việt");
+                    });
+                    ui.horizontal(|ui| {
+                        ui.spacing_mut().item_spacing.x = 2.;
+                        design::nav(ui, &mut self.tab, true);
+                    });
+                });
+        } else {
+            egui::SidePanel::left("navigation").resizable(false).exact_width(188.)
+                .frame(egui::Frame::new().fill(design::SIDE).inner_margin(14))
+                .show(ctx, |ui| {
+                    ui.horizontal(|ui| {
+                        ui.image((self.logo.id(), egui::vec2(34., 34.)));
+                        ui.label(RichText::new("Tay Cầm Việt").size(19.).strong());
+                    });
+                    ui.add_space(22.);
+                    design::nav(ui, &mut self.tab, false);
+                    ui.with_layout(egui::Layout::bottom_up(egui::Align::LEFT), |ui| {
+                        ui.small(format!("Phiên bản {}", env!("CARGO_PKG_VERSION")));
+                    });
+                });
+        }
         egui::TopBottomPanel::bottom("status").show(ctx, |ui| {
             let s = self.state.lock().unwrap();
             ui.horizontal_wrapped(|ui| {
@@ -303,9 +316,13 @@ impl eframe::App for App {
                 });
             });
         });
-        egui::CentralPanel::default().show(ctx, |ui| {
+        egui::CentralPanel::default().frame(egui::Frame::new().fill(design::BG).inner_margin(if compact { 12 } else { 24 })).show(ctx, |ui| {
             egui::ScrollArea::vertical().show(ui, |ui| {
-                ui.add_space(10.);
+                if self.tab == 0 || self.tab == 1 {
+                    ui.label(RichText::new(design::PAGES[self.tab]).size(29.).strong());
+                }
+                design::card().show(ui, |ui| {
+                ui.set_width(ui.available_width());
                 match self.tab {
                     0 => self.devices(ui),
                     1 => self.profiles(ui),
@@ -322,6 +339,7 @@ impl eframe::App for App {
                         }
                     }
                 }
+                });
             });
         });
     }
@@ -332,7 +350,8 @@ fn main() -> eframe::Result<()> {
     }
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
-            .with_inner_size([820., 565.])
+            .with_icon(design::icon())
+            .with_inner_size([970., 720.])
             .with_min_inner_size([540., 400.]),
         ..Default::default()
     };

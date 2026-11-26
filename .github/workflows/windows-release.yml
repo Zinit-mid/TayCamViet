@@ -1,0 +1,42 @@
+name: Build Tay Cam Viet for Windows
+on:
+  push:
+    branches: [main]
+    paths: [Cargo.toml, .github/workflows/windows-release.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test
+        shell: pwsh
+        run: |
+          cargo test --locked --release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo build --locked --release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $exe = Join-Path $PWD 'target/release/TayCamViet.exe'
+          Add-Type -AssemblyName System.Drawing.Common
+          $icon = [System.Drawing.Icon]::ExtractAssociatedIcon($exe)
+          if ($null -eq $icon) { throw 'Missing Windows icon' }
+          $icon.Dispose()
+      - name: Publish update
+        shell: pwsh
+        run: |
+          $version = [regex]::Match((Get-Content Cargo.toml -Raw), '(?m)^version\s*=\s*"([0-9.]+)"').Groups[1].Value
+          if (!$version) { throw 'Missing package version' }
+          if ((Test-Path update.json) -and ([version](Get-Content update.json -Raw | ConvertFrom-Json).version -ge [version]$version)) { exit 0 }
+          $archive = "dist/TayCamViet-$version.zip"
+          Compress-Archive -LiteralPath target/release/TayCamViet.exe -DestinationPath $archive
+          $sha = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+          @{version=$version;sha256=$sha} | ConvertTo-Json | Set-Content update.json -Encoding utf8
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- $archive update.json
+          git commit -m "Publish Tay Cam Viet $version for Windows"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git push origin HEAD:main
+          exit $LASTEXITCODE
