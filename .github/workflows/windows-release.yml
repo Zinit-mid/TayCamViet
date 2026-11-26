@@ -2,7 +2,7 @@ name: Build Tay Cam Viet for Windows
 on:
   push:
     branches: [main]
-    paths: [Cargo.toml, .github/workflows/windows-release.yml]
+    paths: [Cargo.toml, src/design.rs, .github/workflows/windows-release.yml]
   workflow_dispatch:
 permissions:
   contents: write
@@ -19,10 +19,11 @@ jobs:
           cargo build --locked --release
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $exe = Join-Path $PWD 'target/release/TayCamViet.exe'
-          Add-Type -AssemblyName System.Drawing.Common
-          $icon = [System.Drawing.Icon]::ExtractAssociatedIcon($exe)
-          if ($null -eq $icon) { throw 'Missing Windows icon' }
-          $icon.Dispose()
+          Add-Type -Namespace TayCamViet -Name WindowsIcon -MemberDefinition @'
+          [System.Runtime.InteropServices.DllImport("shell32.dll", CharSet=System.Runtime.InteropServices.CharSet.Unicode)]
+          public static extern uint ExtractIconEx(string path, int index, System.IntPtr large, System.IntPtr small, uint count);
+          '@
+          if ([TayCamViet.WindowsIcon]::ExtractIconEx($exe, -1, [IntPtr]::Zero, [IntPtr]::Zero, 0) -lt 1) { throw 'Missing Windows icon' }
       - name: Publish update
         shell: pwsh
         run: |

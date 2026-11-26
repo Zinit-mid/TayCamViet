@@ -65,12 +65,12 @@ pub fn controller(ui: &mut Ui, pad: Option<&Pad>) {
     let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), 165.), Sense::hover());
     let painter = ui.painter_at(rect);
     let scale = (rect.width()/280.).min(1.4);
-    let point = |x, y| rect.center() + vec2(x,y)*scale;
+    let point = |x: f32, y: f32| rect.center() + vec2(x,y)*scale;
     let shell = Color32::from_rgb(43, 62, 78);
     let upper = [(-114.,24.),(-110.,2.),(-103.,-23.),(-94.,-41.),(-83.,-49.),(-68.,-52.),(-49.,-49.),(-34.,-46.),(0.,-46.)];
     let lower = [(-114.,24.),(-110.,46.),(-103.,54.),(-94.,56.),(-83.,53.),(-68.,37.),(-49.,21.),(-34.,23.),(0.,23.)];
-    for side in [-1.,1.] {
-        let mirror = |(x,y)| point(x*side,y);
+    for side in [-1.0_f32, 1.0] {
+        let mirror = |(x, y): (f32, f32)| point(x*side,y);
         for (top,bottom) in upper.windows(2).zip(lower.windows(2)) {
             painter.add(Shape::convex_polygon(vec![mirror(top[0]),mirror(top[1]),mirror(bottom[1]),mirror(bottom[0])],shell,Stroke::NONE));
         }
