@@ -1,0 +1,42 @@
+TAY CẦM VIỆT 0.5 • Windows 10/11 x64
+
+Giải nén cả gói, mở TayCamViet.exe. Bản chạy sẵn không cần cài Rust.
+
+Nếu dùng Bluetooth và Windows đã nhận tay nhưng ứng dụng báo bị từ chối truy cập, giữ TayCamViet.exe ở thư mục sử dụng lâu dài, thoát DS4Windows, bấm Cho phép ứng dụng này trong HidHide ở tab Tay cầm rồi bấm Quét lại. Nếu cần, đóng và mở lại Tay Cầm Việt. Khi nút bấm sáng trong tab Tay cầm, bạn có thể bật giả lập Xbox.
+
+1. Thoát DS4Windows nếu đang chạy giả lập. Cắm tay Sony DualShock 4 đời 1 hoặc đời 2 bằng cáp USB truyền dữ liệu, hoặc ghép đôi Wireless Controller trong cài đặt Bluetooth của Windows. Đóng HidHide Configuration Client nếu đang mở.
+2. Mở mục Tay cầm, bấm nút và xoay cần. L2 và R2 hiển thị theo lực nhấn. Chọn một tay cầm khi có nhiều thiết bị.
+3. Mở Hồ sơ nút để đổi nút và chỉnh vùng chết. Thay đổi áp dụng ngay. Bấm Lưu hồ sơ để dùng lại sau khi đóng chương trình. Tệp lưu nằm ở %APPDATA%\TayCamViet\cau-hinh.json.
+4. Để chơi qua XInput, máy cần có driver ViGEmBus. Nếu DS4Windows đang xuất được Xbox 360 qua driver này, bạn có thể dùng lại. Nguồn driver của nhà phát triển:
+https://github.com/nefarius/ViGEmBus/releases
+5. Quay lại Tay cầm, bấm Bật giả lập Xbox 360. Nhấn Win + R, gõ joy.cpl, mở thuộc tính tay Xbox để kiểm tra rồi vào game. Khi chơi, giữ ứng dụng chạy. Tắt giả lập trước khi đổi sang tay khác.
+
+Ẩn tay cầm thật bằng HidHide
+• Trong Tay Cầm Việt, mở tab HidHide, bấm Cho phép Tay Cầm Việt đọc tay thật. Nếu tay đã bị ẩn từ trước, kết nối lại tay và mở lại ứng dụng nếu cần.
+• Giữ chế độ Đảo quy tắc ở trạng thái tắt để chỉ các ứng dụng trong danh sách được đọc tay thật. Những mục DS4Windows.exe đã có vẫn dùng được.
+• Đánh dấu đúng DualShock 4 đang dùng, bật ẩn toàn hệ thống rồi rút/cắm lại cáp hoặc ngắt/kết nối lại Bluetooth. Nếu đổi giữa USB và Bluetooth, thiết lập riêng cho mỗi kết nối.
+• Quay về tab Tay cầm, bật giả lập Xbox 360 rồi mở game. Nếu muốn dùng tay thật trực tiếp, bỏ dấu ở thiết bị và kết nối lại.
+• Nếu chuyển TayCamViet.exe sang thư mục khác, bấm lại nút cấp quyền. Trên máy mới, bấm Cài HidHide ngoại tuyến ngay trong tab HidHide và đồng ý yêu cầu quyền quản trị của Windows, sau đó khởi động lại. Driver HidHide x64 1.2.98.0 đã nhúng trong TayCamViet.exe.
+• Danh sách ứng dụng cho phép chọn thêm tệp .exe và gỡ từng mục. Đảo quy tắc và trạng thái bật ẩn áp dụng trên toàn Windows.
+
+Phạm vi phiên bản
+Một đầu ra Xbox 360. Hỗ trợ hai cần, hai cò analog, 15 nút/hướng có thể đổi. Bản này chưa xử lý rung, con quay, bàn rê, màu đèn, tự chọn hồ sơ theo game. Cấu hình hồ sơ độc lập với DS4Windows.
+
+Mã nguồn Rust nằm trong thư mục MaNguon. Trên Windows x64 với Rust stable MSVC, Visual Studio C++ Build Tools và Windows SDK, mở terminal trong MaNguon:
+cargo test --locked
+cargo build --release --locked
+Tệp chạy nằm trong target\release.
+
+Nguồn tham khảo tính năng DS4Windows:
+https://github.com/ds4windowsapp/DS4Windows
+Ứng dụng được viết mới bằng Rust. Lớp xuất Xbox dùng vigem-client 0.1.4 của Casper (MIT), đóng gói trong vendor/vigem-client kèm giấy phép.
+https://github.com/CasualX/vigem-client
+
+
+Mã nguồn tính năng HidHide
+MaNguon/src/hidhide.rs điều khiển quyền ứng dụng và danh sách thiết bị.
+MaNguon/src/driver_setup.rs cài gói driver nhúng qua Windows SetupAPI.
+MaNguon/driver-source/HidHide chứa mã nguồn C/KMDF và project Visual Studio của Nefarius, tag v1.2.98.0 (giấy phép MIT). Để biên dịch riêng driver cần Visual Studio và Windows Driver Kit. Tệp driver tự biên dịch cần được ký phù hợp trước khi phát hành.
+MaNguon/driver-package chứa bản x64 đã ký dùng trong file EXE. Cargo nhúng cả INF, CAT và SYS vào bản chạy. Phần cài đặt chỉ gắn bộ lọc vào lớp HID dùng bởi DualShock 4.
+https://github.com/nefarius/HidHide/tree/v1.2.98.0/HidHide
+Cập nhật: mở tab Cập nhật, bấm Kiểm tra cập nhật, rồi Cài và mở lại ứng dụng khi có bản mới. Giải nén lần đầu vào thư mục bạn có quyền ghi. Nguồn: github.com/Zinit-mid/TayCamViet.
