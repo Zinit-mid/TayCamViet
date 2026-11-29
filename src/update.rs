@@ -98,53 +98,62 @@ fn restart(d: &mut Download) -> io::Result<()> {
 #[derive(Default)]
 pub struct Panel {
     job: Option<Receiver<Result<Option<Download>, String>>>,
-    ready: Option<Download>,
+    installing: bool,
     message: String,
 }
 impl Panel {
-    pub fn ui(&mut self, ui: &mut egui::Ui) {
-        ui.heading("Cập nhật Tay Cầm Việt");
-        ui.label(format!("Phiên bản hiện tại · {VERSION}"));
-        if let Some(job) = &self.job {
-            match job.try_recv() {
-                Ok(Ok(Some(d))) => {
-                    self.message = format!("Đã tải và kiểm tra bản {}.", d.version);
-                    self.ready = Some(d);
-                    self.job = None;
+    pub fn poll(&mut self, ctx: &egui::Context) {
+        let Some(job) = &self.job else {
+            return;
+        };
+        let result = match job.try_recv() {
+            Ok(result) => result,
+            Err(TryRecvError::Empty) => return,
+            Err(TryRecvError::Disconnected) => Err("Quá trình cập nhật bị gián đoạn.".into()),
+        };
+        self.job = None;
+        self.message = match result {
+            Ok(Some(mut download)) => match restart(&mut download) {
+                Ok(()) => {
+                    self.installing = true;
+                    ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+                    format!("Đang cài bản {} và mở lại ứng dụng…", download.version)
                 }
-                Ok(Ok(None)) => {
-                    self.message = "Bạn đang dùng bản mới nhất.".into();
-                    self.job = None;
-                }
-                Ok(Err(e)) => {
-                    self.message = e;
-                    self.job = None;
-                }
-                Err(TryRecvError::Disconnected) => {
-                    self.message = "Quá trình cập nhật bị gián đoạn.".into();
-                    self.job = None;
-                }
-                Err(TryRecvError::Empty) => {}
-            }
-        }
-        if let Some(d) = &mut self.ready {
-            if ui.button("Cài và mở lại ứng dụng").clicked() {
-                match restart(d) {
-                    Ok(()) => ui.ctx().send_viewport_cmd(egui::ViewportCommand::Close),
-                    Err(e) => self.message = format!("Không mở được trình cập nhật ({e})."),
-                }
-            }
-        } else if ui
-            .add_enabled(self.job.is_none(), egui::Button::new("Kiểm tra cập nhật"))
+                Err(err) => format!("Không mở được trình cập nhật ({err})."),
+            },
+            Ok(None) => "Bạn đang dùng bản mới nhất.".into(),
+            Err(err) => err,
+        };
+    }
+
+    pub fn button(&mut self, ui: &mut egui::Ui) {
+        let enabled = self.job.is_none() && !self.installing;
+        let label = if enabled { "Cập nhật ứng dụng" } else { "Đang cập nhật…" };
+        if ui.add_enabled(enabled, crate::design::primary(label))
+            .on_hover_text("Kiểm tra, tải và tự mở lại ứng dụng nếu có phiên bản mới.")
             .clicked()
         {
             let (tx, rx) = mpsc::channel();
             self.job = Some(rx);
-            self.message = "Đang kiểm tra GitHub và tải nếu có bản mới…".into();
+            self.message = "Đang kiểm tra và tải phiên bản mới…".into();
+            let ctx = ui.ctx().clone();
             thread::spawn(move || {
                 let _ = tx.send(check());
+                ctx.request_repaint();
             });
         }
-        ui.label(&self.message);
+    }
+
+    pub fn status(&self) -> &str {
+        &self.message
+    }
+
+    pub fn ui(&mut self, ui: &mut egui::Ui) {
+        ui.heading("Cập nhật Tay Cầm Việt");
+        ui.label(format!("Phiên bản hiện tại · {VERSION}"));
+        self.button(ui);
+        if !self.message.is_empty() {
+            ui.label(&self.message);
+        }
     }
 }

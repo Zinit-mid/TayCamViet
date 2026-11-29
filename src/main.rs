@@ -269,6 +269,17 @@ impl App {
 impl eframe::App for App {
     fn update(&mut self, ctx: &egui::Context, _: &mut eframe::Frame) {
         ctx.request_repaint_after(Duration::from_millis(33));
+        self.updater.poll(ctx);
+        egui::TopBottomPanel::top("app_update")
+            .frame(egui::Frame::new().fill(design::SIDE).inner_margin(10))
+            .show(ctx, |ui| {
+                ui.horizontal_wrapped(|ui| {
+                    self.updater.button(ui);
+                    if !self.updater.status().is_empty() {
+                        ui.label(self.updater.status());
+                    }
+                });
+            });
         let compact = ctx.screen_rect().width() < 780.;
         if compact {
             egui::TopBottomPanel::top("compact-nav")
