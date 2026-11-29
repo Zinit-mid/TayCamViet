@@ -16,6 +16,8 @@ use windows_sys::Win32::{
 pub struct State {
     pub devices: BTreeMap<usize, (String, Pad, bool)>,
     pub selected: Option<usize>,
+    pub test_device: Option<usize>,
+    pub test: Option<crate::tester::Session>,
     pub profile: Profile,
     pub requested: bool,
     pub active: bool,
@@ -28,6 +30,26 @@ pub struct State {
     pub message: String,
 }
 impl State {
+    fn record_input(&mut self, id: usize, pad: Pad) -> bool {
+        let Some(device) = self.devices.get_mut(&id) else { return false; };
+        device.1 = pad;
+        device.2 = true;
+        if let Some(test) = self.test.as_mut().filter(|test| test.device == id) {
+            test.sample(pad);
+        }
+        true
+    }
+
+    fn remove_device(&mut self, id: usize) -> Option<(String, Pad, bool)> {
+        if self.test_device == Some(id) {
+            self.test_device = None;
+        }
+        if self.test.as_ref().is_some_and(|test| test.device == id) {
+            self.test = None;
+        }
+        self.devices.remove(&id)
+    }
+
     pub fn note(&mut self, s: String) {
         self.message = s.clone();
         if self.log.len() >= 100 {
@@ -211,11 +233,7 @@ unsafe fn run(shared: &Shared) -> Result<(), String> {
                     match r.report() {
                         Ok(Some(p)) => {
                             let mut st = shared.lock().unwrap();
-                            if let Some(d) = st.devices.get_mut(&KEY) {
-                                d.1 = p;
-                                d.2 = true;
-                            }
-                            if st.selected == Some(KEY) {
+                            if st.record_input(KEY, p) && st.selected == Some(KEY) {
                                 send(&mut target, &mut st);
                             }
                         }
@@ -223,7 +241,7 @@ unsafe fn run(shared: &Shared) -> Result<(), String> {
                         Err(_) => {
                             reader = None;
                             let mut st = shared.lock().unwrap();
-                            st.devices.remove(&KEY);
+                            st.remove_device(KEY);
                             st.direct_path.clear();
                             if st.selected == Some(KEY) {
                                 st.selected = st.devices.keys().next().copied();
@@ -248,7 +266,7 @@ unsafe fn run(shared: &Shared) -> Result<(), String> {
                 let id = msg.lParam as usize;
                 known.remove(&id);
                 let mut s = shared.lock().unwrap();
-                if let Some((name, _, _)) = s.devices.remove(&id) {
+                if let Some((name, _, _)) = s.remove_device(id) {
                     s.note(format!("Đã ngắt {name}"));
                     if s.selected == Some(id) {
                         target = None;
@@ -261,13 +279,9 @@ unsafe fn run(shared: &Shared) -> Result<(), String> {
             WM_INPUT => packet(msg.lParam, &mut buffer, |id, bytes| {
                 add(id as _, shared, &mut known);
                 let mut s = shared.lock().unwrap();
-                if let Some(device) = s.devices.get_mut(&id) {
-                    if let Some(p) = decode(bytes) {
-                        device.1 = p;
-                        device.2 = true;
-                        if s.selected == Some(id) {
-                            send(&mut target, &mut s)
-                        }
+                if let Some(pad) = decode(bytes) {
+                    if s.record_input(id, pad) && s.selected == Some(id) {
+                        send(&mut target, &mut s);
                     }
                 }
             }),
@@ -282,7 +296,7 @@ unsafe fn run(shared: &Shared) -> Result<(), String> {
                     let mut st = shared.lock().unwrap();
                     if st.devices.keys().any(|&k| k != KEY) {
                         if reader.take().is_some() {
-                            st.devices.remove(&KEY);
+                            st.remove_device(KEY);
                             st.direct_path.clear();
                             if st.selected == Some(KEY) {
                                 st.selected = st.devices.keys().next().copied();

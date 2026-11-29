@@ -5,6 +5,7 @@ mod driver_setup;
 mod engine;
 mod hidhide;
 mod pad;
+mod tester;
 mod update;
 use eframe::egui::{self, Color32, RichText, Stroke, Vec2};
 use engine::{Shared, State};
@@ -318,7 +319,7 @@ impl eframe::App for App {
         });
         egui::CentralPanel::default().frame(egui::Frame::new().fill(design::BG).inner_margin(if compact { 12 } else { 24 })).show(ctx, |ui| {
             egui::ScrollArea::vertical().show(ui, |ui| {
-                if self.tab == 0 || self.tab == 1 {
+                if matches!(self.tab, 0 | 1 | 5) {
                     ui.label(RichText::new(design::PAGES[self.tab]).size(29.).strong());
                 }
                 design::card().show(ui, |ui| {
@@ -328,6 +329,7 @@ impl eframe::App for App {
                     1 => self.profiles(ui),
                     2 => self.hide.ui(ui, &self.state),
                     4 => self.updater.ui(ui),
+                    5 => tester::show(ui, &self.state),
                     _ => {
                         ui.heading("Nhật ký kết nối");
                         let s = self.state.lock().unwrap();

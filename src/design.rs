@@ -7,7 +7,7 @@ pub const CARD: Color32 = Color32::from_rgb(26, 38, 51);
 const EDGE: Color32 = Color32::from_rgb(54, 72, 86);
 pub const MINT: Color32 = Color32::from_rgb(132, 243, 207);
 const SOFT: Color32 = Color32::from_rgb(168, 187, 202);
-pub const PAGES: [&str; 5] = ["Tay cầm", "Hồ sơ nút", "HidHide", "Nhật ký", "Cập nhật"];
+pub const PAGES: [&str; 6] = ["Tay cầm", "Hồ sơ nút", "HidHide", "Nhật ký", "Cập nhật", "Kiểm tra tay cầm"];
 
 pub fn theme(ctx: &Context) {
     ctx.set_visuals(Visuals::dark());
@@ -43,11 +43,12 @@ pub fn nav(ui: &mut Ui, active: &mut usize, compact: bool) {
     for (i, title) in PAGES.iter().enumerate() {
         let selected = *active == i;
         let width = if compact {
-            ui.available_width() / ((5-i) as f32) - 3.
+            ui.available_width() / ((PAGES.len()-i) as f32) - 3.
         } else {
             ui.available_width()
         };
-        let text = RichText::new(*title).size(if compact { 13. } else { 16. }).color(if selected { MINT } else { SOFT });
+        let title = if compact && i == 5 { "Kiểm tra" } else { *title };
+        let text = RichText::new(title).size(if compact { 13. } else { 16. }).color(if selected { MINT } else { SOFT });
         let button = Button::new(text)
             .fill(if selected { Color32::from_rgb(29, 62, 64) } else { SIDE })
             .stroke(Stroke::NONE).corner_radius(7);

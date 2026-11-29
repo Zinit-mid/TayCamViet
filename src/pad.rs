@@ -46,6 +46,7 @@ pub struct Pad {
     pub sticks: [u8; 4],
     pub triggers: [u8; 2],
     pub down: [bool; 15],
+    pub extra_buttons: [bool; 3],
 }
 impl Default for Pad {
     fn default() -> Self {
@@ -53,6 +54,7 @@ impl Default for Pad {
             sticks: [128; 4],
             triggers: [0; 2],
             down: [false; 15],
+            extra_buttons: [false; 3],
         }
     }
 }
@@ -72,6 +74,7 @@ pub fn decode(bytes: &[u8]) -> Option<Pad> {
     for (i, bit) in [0, 1, 4, 5, 6, 7].into_iter().enumerate() {
         p.down[i + 4] = data[5] & (1 << bit) != 0;
     }
+    p.extra_buttons = [data[5] & 4 != 0, data[5] & 8 != 0, data[6] & 2 != 0];
     p.down[10] = data[6] & 1 != 0;
     let d = data[4] & 15;
     p.down[11..].copy_from_slice(&[
