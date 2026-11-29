@@ -355,7 +355,7 @@ impl Panel {
         });
         ui.separator();
         ui.strong("Thiết bị");
-        ui.label("Chọn DualShock 4 cần ẩn với game. Kết nối lại tay sau khi đổi.");
+        ui.label("Chọn tay cầm HID cần ẩn với game. Kết nối lại tay sau khi đổi.");
         let devices: Vec<_> = shared
             .lock()
             .unwrap()
@@ -367,6 +367,7 @@ impl Panel {
             .retain(|k, _| devices.iter().any(|(id, _)| id == k));
         let mut shown = vec![];
         for (h, name) in devices {
+            if crate::engine::is_xinput(h) { continue; }
             let id = if h == crate::direct::KEY {
                 let path = shared.lock().unwrap().direct_path.clone();
                 let w: Vec<u16> = path.encode_utf16().chain(Some(0)).collect();

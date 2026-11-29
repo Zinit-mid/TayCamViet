@@ -4,6 +4,7 @@ mod direct;
 mod driver_setup;
 mod engine;
 mod hidhide;
+mod generic_hid;
 mod pad;
 mod tester;
 mod update;
@@ -167,7 +168,7 @@ impl App {
                 .text("Vùng chết cần analog"),
         );
         ui.separator();
-        ui.label("Chọn nút Xbox tương ứng với từng nút trên DualShock 4.");
+        ui.label("Chọn nút Xbox tương ứng với từng đầu vào.");
         egui::Grid::new("map")
             .striped(true)
             .min_col_width(85.)
@@ -196,7 +197,7 @@ impl App {
         if s.devices.is_empty() {
             design::controller(ui, None);
             ui.vertical_centered(|ui| {
-                if s.diagnostic.is_empty(){ui.heading("Đang tìm tay cầm");ui.label("Kết nối DualShock 4 qua USB hoặc Bluetooth. Ứng dụng tự quét lại.");}
+                if s.diagnostic.is_empty(){ui.heading("Đang tìm tay cầm");ui.label("Kết nối tay cầm qua USB, Bluetooth hoặc đầu thu tương thích Windows.");}
                 else{ui.heading("Trạng thái kết nối");ui.label(&s.diagnostic);}
                 if s.denied {
                     ui.label("Thoát DS4Windows nếu đang giữ tay cầm ở chế độ độc quyền.");
@@ -223,7 +224,7 @@ impl App {
                 }
             }
         });
-        let Some((_, p, ready)) = s.selected.and_then(|id| s.devices.get(&id)).cloned() else {
+        let Some((name, p, ready)) = s.selected.and_then(|id| s.devices.get(&id)).cloned() else {
             return;
         };
         ui.separator();
@@ -249,9 +250,9 @@ impl App {
         ui.separator();
         ui.strong("Nút đang bấm");
         ui.horizontal_wrapped(|ui| {
-            for (i, name) in INPUTS.iter().enumerate() {
+            for i in 0..INPUTS.len() {
                 let color = if p.down[i] { AQUA } else { Color32::GRAY };
-                ui.label(RichText::new(*name).color(color));
+                ui.label(RichText::new(pad::input_name(&name, i)).color(color));
             }
         });
         ui.add_space(12.);
@@ -260,7 +261,11 @@ impl App {
         } else {
             "Bật giả lập Xbox 360"
         };
-        if ui.add_enabled(ready, design::primary(label)).clicked() {
+        let native_xinput = s.selected.is_some_and(engine::is_xinput);
+        if native_xinput {
+            ui.label("Tay cầm đã dùng XInput trực tiếp trong game.");
+        }
+        if !native_xinput && ui.add_enabled(ready, design::primary(label)).clicked() {
             s.requested = !s.requested;
         }
         ui.label(format!("Hồ sơ đang dùng · {}", s.profile.name));

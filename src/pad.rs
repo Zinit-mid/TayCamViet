@@ -85,6 +85,39 @@ pub fn decode(bytes: &[u8]) -> Option<Pad> {
     ]);
     Some(p)
 }
+pub fn decode_dualsense(bytes: &[u8]) -> Option<Pad> {
+    let offset = match bytes.first()? {
+        1 if bytes.len() >= 64 => 1,
+        1 => return decode(bytes),
+        0x31 => 2,
+        _ => return None,
+    };
+    let data = bytes.get(offset..offset + 10)?;
+    // Reorder the DualSense axes, triggers and buttons to the common Sony layout.
+    decode(&[1, data[0], data[1], data[2], data[3], data[7], data[8], data[9], data[4], data[5]])
+}
+
+pub fn from_xinput(raw: windows_sys::Win32::UI::Input::XboxController::XINPUT_GAMEPAD) -> Pad {
+    let stick = |value: i16| ((i32::from(value) + 32768) >> 8) as u8;
+    let buttons: [u16; 15] = [0x4000, 0x1000, 0x2000, 0x8000, 0x100, 0x200, 0x20, 0x10, 0x40, 0x80, 0, 1, 8, 2, 4];
+    Pad {
+        sticks: [stick(raw.sThumbLX), stick(!raw.sThumbLY), stick(raw.sThumbRX), stick(!raw.sThumbRY)],
+        triggers: [raw.bLeftTrigger, raw.bRightTrigger],
+        down: buttons.map(|mask| raw.wButtons & mask != 0),
+        extra_buttons: [raw.bLeftTrigger > 30, raw.bRightTrigger > 30, false],
+    }
+}
+
+pub fn input_name(name: &str, index: usize) -> &'static str {
+    if name.starts_with("Tay cầm XInput") {
+        ["X", "A", "B", "Y", "LB", "RB", "View", "Menu", "LS", "RS", "Guide", "Lên", "Phải", "Xuống", "Trái", "LT", "RT", "Bàn rê"][index]
+    } else if name.contains("HID") {
+        ["Nút 1", "Nút 2", "Nút 3", "Nút 4", "Nút 5", "Nút 6", "Nút 7", "Nút 8", "Nút 9", "Nút 10", "Nút 11", "Lên", "Phải", "Xuống", "Trái", "Nút 12", "Nút 13", "Nút 14"][index]
+    } else {
+        INPUTS.get(index).copied().unwrap_or_else(|| ["L2", "R2", "Nhấn bàn rê"][index - INPUTS.len()])
+    }
+}
+
 fn axis(v: u8, dead: u8) -> i16 {
     let n = (v as f32 - 127.5) / 127.5;
     let zone = dead.min(40) as f32 / 100.;
@@ -138,6 +171,17 @@ mod tests {
         assert_eq!(input.xbox(&p).buttons.raw, 0x8000);
         input.down[1] = false;
         assert_eq!(input.xbox(&p).buttons.raw, 0);
+    }
+    #[test]
+    fn dualsense_reports_share_mapping() {
+        for (id, offset, len) in [(1, 1, 64), (0x31, 2, 78)] {
+            let mut report = vec![0; len];
+            report[0] = id;
+            report[offset..offset + 10].copy_from_slice(&[128, 127, 3, 4, 23, 42, 0, 0x28, 0, 2]);
+            let pad = decode_dualsense(&report).unwrap();
+            assert_eq!(pad.triggers, [23, 42]);
+            assert!(pad.down[1] && pad.extra_buttons[2]);
+        }
     }
     #[test]
     fn rejects_invalid() {

@@ -106,14 +106,19 @@ pub fn show(ui: &mut egui::Ui, shared: &Shared) {
         return;
     };
 
-    let passed = test.checks.iter().filter(|check| check.released).count();
-    ui.label(RichText::new(format!("{passed}/{BUTTONS} nút đã nhận cả bấm và nhả")).strong());
+    let name = devices.iter().find(|(id, _)| *id == test.device).map(|(_, name)| name.as_str()).unwrap_or("");
+    let native = crate::engine::is_xinput(test.device);
+    let supported = |index: usize| !native || !matches!(index, 10 | 17);
+    let passed = test.checks.iter().enumerate().filter(|(i, check)| supported(*i) && check.released).count();
+    let total = if native { BUTTONS - 2 } else { BUTTONS };
+    ui.label(RichText::new(format!("{passed}/{total} nút đã nhận cả bấm và nhả")).strong());
     ui.label("Bấm nhẹ rồi bấm bình thường từng nút và nhả ra. Nút số báo bật/tắt, không đo lực bấm.");
     design::controller(ui, Some(&test.last));
     egui::Grid::new("checked_buttons").striped(true).show(ui, |ui| {
         ui.strong("Nút"); ui.strong("Tín hiệu"); ui.strong("Số lần bấm"); ui.end_row();
-        for ((name, check), down) in INPUTS.iter().chain(EXTRA.iter()).zip(test.checks).zip(buttons(test.last)) {
-            ui.label(*name);
+        for (index, (check, down)) in test.checks.into_iter().zip(buttons(test.last)).enumerate() {
+            if !supported(index) { continue; }
+            ui.label(crate::pad::input_name(name, index));
             if down {
                 ui.colored_label(design::MINT, "Đang giữ");
             } else if check.released {

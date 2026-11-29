@@ -1,6 +1,6 @@
 use crate::pad::{decode, Pad, Profile};
 use std::{
-    collections::{BTreeMap, HashSet, VecDeque},
+    collections::{BTreeMap, HashMap, VecDeque},
     mem::{size_of, zeroed},
     ptr::null_mut,
     sync::{Arc, Mutex},
@@ -67,7 +67,7 @@ pub fn start(shared: Shared) -> thread::JoinHandle<()> {
     })
 }
 
-unsafe fn identify(h: HANDLE) -> Option<String> {
+unsafe fn identify(h: HANDLE) -> Option<(String, InputKind)> {
     let mut info: RID_DEVICE_INFO = zeroed();
     let mut n = size_of::<RID_DEVICE_INFO>() as u32;
     info.cbSize = n;
@@ -82,22 +82,46 @@ unsafe fn identify(h: HANDLE) -> Option<String> {
         return None;
     }
     let hid = info.Anonymous.hid;
-    if hid.dwVendorId != 0x054c || hid.usUsagePage != 1 || !matches!(hid.usUsage, 4 | 5) {
+    if hid.usUsagePage != 1 || !matches!(hid.usUsage, 4 | 5 | 8) {
         return None;
     }
-    match hid.dwProductId {
-        0x05c4 => Some("DualShock 4 · thế hệ 1".into()),
-        0x09cc => Some("DualShock 4 · thế hệ 2".into()),
-        _ => None,
+    match (hid.dwVendorId, hid.dwProductId) {
+        (0x054c, 0x05c4) => Some(("DualShock 4 · thế hệ 1".into(), InputKind::Ds4)),
+        (0x054c, 0x09cc) => Some(("DualShock 4 · thế hệ 2".into(), InputKind::Ds4)),
+        (0x054c, 0x0ce6) => Some(("DualSense".into(), InputKind::DualSense)),
+        (0x054c, 0x0df2) => Some(("DualSense Edge".into(), InputKind::DualSense)),
+        (0x045e, 0x028e) => None, // Xbox 360 and the ViGEm output are handled through XInput.
+        (vid, pid) => {
+            let mut path = [0u16; 1024];
+            let mut len = path.len() as u32;
+            let n = GetRawInputDeviceInfoW(h, RIDI_DEVICENAME, path.as_mut_ptr().cast(), &mut len);
+            // XInput owns IG_ interfaces, including the ViGEm Xbox output.
+            if n as usize >= path.len() || String::from_utf16_lossy(&path[..n as usize]).to_ascii_uppercase().contains("IG_") {
+                return None;
+            }
+            let descriptor = crate::generic_hid::HidPad::open(h)?;
+            let name = match (vid, pid) {
+                (0x057e, 0x2009) => "Nintendo Switch Pro · HID".into(),
+                _ => format!("Tay cầm HID · {vid:04X}:{pid:04X}"),
+            };
+            Some((name, InputKind::Generic(descriptor)))
+        }
     }
 }
-unsafe fn add(h: HANDLE, shared: &Shared, known: &mut HashSet<usize>) {
+
+enum InputKind {
+    Ds4,
+    DualSense,
+    Generic(crate::generic_hid::HidPad),
+}
+
+unsafe fn add(h: HANDLE, shared: &Shared, known: &mut HashMap<usize, InputKind>) {
     let id = h as usize;
-    if known.contains(&id) {
+    if known.contains_key(&id) {
         return;
     }
-    if let Some(name) = identify(h) {
-        known.insert(id);
+    if let Some((name, kind)) = identify(h) {
+        known.insert(id, kind);
         let mut s = shared.lock().unwrap();
         s.note(format!("Đã nhận {name}"));
         s.devices.insert(id, (name, Pad::default(), false));
@@ -155,7 +179,7 @@ fn send(t: &mut Option<Target>, s: &mut State) {
         }
     }
 }
-unsafe fn scan_raw(shared: &Shared, known: &mut HashSet<usize>) {
+unsafe fn scan_raw(shared: &Shared, known: &mut HashMap<usize, InputKind>) {
     let mut count = 0;
     let stride = size_of::<RAWINPUTDEVICELIST>() as u32;
     GetRawInputDeviceList(null_mut(), &mut count, stride);
@@ -188,7 +212,7 @@ unsafe fn run(shared: &Shared) -> Result<(), String> {
     if window.is_null() {
         return Err("Windows không tạo được cửa sổ nhận tín hiệu.".into());
     }
-    let registrations = [4, 5].map(|usage| RAWINPUTDEVICE {
+    let registrations = [4, 5, 8].map(|usage| RAWINPUTDEVICE {
         usUsagePage: 1,
         usUsage: usage,
         dwFlags: RIDEV_INPUTSINK | RIDEV_DEVNOTIFY,
@@ -196,13 +220,13 @@ unsafe fn run(shared: &Shared) -> Result<(), String> {
     });
     if RegisterRawInputDevices(
         registrations.as_ptr(),
-        2,
+        registrations.len() as u32,
         size_of::<RAWINPUTDEVICE>() as u32,
     ) == 0
     {
         return Err("Đăng ký nhận tín hiệu tay cầm thất bại.".into());
     }
-    let mut known = HashSet::new();
+    let mut known = HashMap::new();
     scan_raw(shared, &mut known);
     if SetTimer(window, 1, 40, None) == 0 {
         return Err("Không khởi tạo được bộ định thời.".into());
@@ -279,7 +303,13 @@ unsafe fn run(shared: &Shared) -> Result<(), String> {
             WM_INPUT => packet(msg.lParam, &mut buffer, |id, bytes| {
                 add(id as _, shared, &mut known);
                 let mut s = shared.lock().unwrap();
-                if let Some(pad) = decode(bytes) {
+                let pad = match known.get_mut(&id) {
+                    Some(InputKind::Ds4) => decode(bytes),
+                    Some(InputKind::DualSense) => crate::pad::decode_dualsense(bytes),
+                    Some(InputKind::Generic(device)) => device.report(bytes),
+                    None => None,
+                };
+                if let Some(pad) = pad {
                     if s.record_input(id, pad) && s.selected == Some(id) {
                         send(&mut target, &mut s);
                     }
@@ -294,7 +324,7 @@ unsafe fn run(shared: &Shared) -> Result<(), String> {
                     next_scan = Instant::now() + Duration::from_secs(2);
                     scan_raw(shared, &mut known);
                     let mut st = shared.lock().unwrap();
-                    if st.devices.keys().any(|&k| k != KEY) {
+                    if known.values().any(|kind| matches!(kind, InputKind::Ds4)) {
                         if reader.take().is_some() {
                             st.remove_device(KEY);
                             st.direct_path.clear();
@@ -319,7 +349,7 @@ unsafe fn run(shared: &Shared) -> Result<(), String> {
                                             st.direct_path = path;
                                             st.devices
                                                 .insert(KEY, (name.into(), Pad::default(), false));
-                                            st.selected = Some(KEY);
+                                            st.selected.get_or_insert(KEY);
                                             st.note(format!("Đã mở {name} qua HID."));
                                             break;
                                         }
@@ -339,10 +369,11 @@ unsafe fn run(shared: &Shared) -> Result<(), String> {
                 }
 
                 let mut s = shared.lock().unwrap();
+                poll_xinput(&mut s, &mut target);
                 if s.quit {
                     break;
                 }
-                if s.requested && target.is_none() && s.selected.is_some() {
+                if s.requested && target.is_none() && s.selected.is_some_and(|id| !is_xinput(id)) {
                     drop(s);
                     let result = open();
                     s = shared.lock().unwrap();
@@ -398,5 +429,35 @@ mod integration {
                 "Luồng nhận tay cầm chưa quét thiết bị Windows."
             );
         }
+    }
+}
+
+const XINPUT_BASE: usize = usize::MAX - 4;
+
+pub fn is_xinput(id: usize) -> bool {
+    (XINPUT_BASE..XINPUT_BASE + 4).contains(&id)
+}
+
+fn poll_xinput(s: &mut State, target: &mut Option<Target>) {
+    use windows_sys::Win32::UI::Input::XboxController::{XInputGetState, XINPUT_STATE};
+    let virtual_index = target.as_mut().map(Target::get_user_index);
+    for index in 0..4 {
+        let id = XINPUT_BASE + index as usize;
+        let mut raw: XINPUT_STATE = unsafe { zeroed() };
+        let excluded = virtual_index.as_ref().is_some_and(|result| {
+            result.as_ref().map_or(true, |virtual_slot| *virtual_slot == index)
+        });
+        if excluded || unsafe { XInputGetState(index, &mut raw) } != 0 {
+            if s.remove_device(id).is_some() && s.selected == Some(id) {
+                s.selected = s.devices.keys().next().copied();
+            }
+            continue;
+        }
+        let pad = crate::pad::from_xinput(raw.Gamepad);
+        s.devices.entry(id).or_insert_with(|| (
+            format!("Tay cầm XInput · khe {}", index + 1), pad, true
+        ));
+        s.selected.get_or_insert(id);
+        s.record_input(id, pad);
     }
 }
