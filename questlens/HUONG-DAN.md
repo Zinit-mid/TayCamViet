@@ -1,6 +1,6 @@
 # QuestLens • Hướng dẫn trên điện thoại
 
-Trong QuestLens 0.2.5, bấm Alt + Q hoặc Alt + S. Chọn **Đọc chữ** nếu muốn điền trước tên vùng, rồi chọn **Hướng dẫn · QR**. Kiểm tra lại địa danh và chọn loại mục tiêu.
+Trong QuestLens 0.2.6, bấm Alt + Q hoặc Alt + S. Chọn **Đọc chữ** nếu muốn điền trước tên vùng, rồi chọn **Hướng dẫn · QR**. Kiểm tra lại địa danh và chọn loại mục tiêu.
 
 ## Xem trên Android hoặc iPhone
 
@@ -14,7 +14,7 @@ Trong mục **Phân tích hình ảnh bằng AI**, chọn **Giữ ảnh để so
 
 ## Chọn AI và kiểm soát chi phí
 
-1. Mở **Cài đặt → Trợ lý AI**, chọn nhà cung cấp, nhập khóa API của riêng hãng đó rồi bấm **Giữ khóa trong phiên**. Khi thoát hẳn, ứng dụng quên khóa. Chọn **Xóa khóa** để xóa ngay. Khóa không nằm trong mã QR.
+1. Mở **Cài đặt → Trợ lý AI**, chọn nhà cung cấp. Bấm **Lấy API key** ngay dưới ô nhập để mở trang chính thức trong trình duyệt mặc định. Đăng nhập, tạo khóa, dán vào QuestLens rồi bấm **Giữ khóa trong phiên**. Khi thoát hẳn, ứng dụng quên khóa. Chọn **Xóa khóa** để xóa ngay. Khóa không nằm trong mã QR.
 2. Sau khi chụp, mở **Hướng dẫn · QR → Phân tích hình ảnh bằng AI**. Kiểm tra ảnh, từ khóa và nội dung OCR. Các dịch vụ có thể tính phí cần được cho phép trước khi gửi. Nếu chỉ muốn tìm video thủ công, dùng QR mà không nhập khóa.
 3. Bấm **Gửi ảnh** để gọi hãng đã chọn. Chỉ tạo QR sau khi có kết quả nếu muốn đọc hướng dẫn đó trên điện thoại. Khi có lỗi, ứng dụng không tự gửi lại hoặc chuyển sang hãng khác.
 
