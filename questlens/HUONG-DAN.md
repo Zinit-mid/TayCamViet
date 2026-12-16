@@ -1,6 +1,6 @@
 # QuestLens • Hướng dẫn trên điện thoại
 
-Trong QuestLens 0.2.4, bấm Alt + Q hoặc Alt + S. Chọn **Đọc chữ** nếu muốn điền trước tên vùng, rồi chọn **Hướng dẫn · QR**. Kiểm tra lại địa danh và chọn loại mục tiêu.
+Trong QuestLens 0.2.5, bấm Alt + Q hoặc Alt + S. Chọn **Đọc chữ** nếu muốn điền trước tên vùng, rồi chọn **Hướng dẫn · QR**. Kiểm tra lại địa danh và chọn loại mục tiêu.
 
 ## Xem trên Android hoặc iPhone
 
@@ -10,9 +10,30 @@ Trong QuestLens 0.2.4, bấm Alt + Q hoặc Alt + S. Chọn **Đọc chữ** n�
 
 ## Đối chiếu địa hình với bản đồ lớn
 
-Trong mục phân tích bằng Gemini, chọn **Giữ ảnh để so với lần chụp sau**. Bấm **Quay lại**, mở bản đồ trong game rồi nhấn Alt + S chụp thêm vùng có nhân vật, mốc địa hình và tên khu vực. Giữ cửa sổ xem trước, tránh bấm Đóng vì ảnh bổ sung nằm trong bộ nhớ của cửa sổ.
+Trong mục **Phân tích hình ảnh bằng AI**, chọn **Giữ ảnh để so với lần chụp sau**. Bấm **Quay lại**, mở bản đồ trong game rồi nhấn Alt + S chụp thêm vùng có nhân vật, mốc địa hình và tên khu vực. Giữ cửa sổ xem trước, tránh bấm Đóng vì ảnh bổ sung nằm trong bộ nhớ của cửa sổ.
 
-Nhập câu hỏi và khóa API Gemini riêng trên PC. Chọn mô hình hỗ trợ hình ảnh và Google Search. Nút **Gửi ảnh và tra cứu** gửi các ảnh đã chọn, nội dung OCR và câu hỏi đến Google, có thể phát sinh phí. Kiểm tra dữ liệu trong ảnh trước khi gửi. Tạo QR sau khi có kết quả để đọc trên điện thoại. Khóa không nằm trong QR. Tìm video thủ công không cần khóa.
+## Chọn AI và kiểm soát chi phí
+
+1. Mở **Cài đặt → Trợ lý AI**, chọn nhà cung cấp, nhập khóa API của riêng hãng đó rồi bấm **Giữ khóa trong phiên**. Khi thoát hẳn, ứng dụng quên khóa. Chọn **Xóa khóa** để xóa ngay. Khóa không nằm trong mã QR.
+2. Sau khi chụp, mở **Hướng dẫn · QR → Phân tích hình ảnh bằng AI**. Kiểm tra ảnh, từ khóa và nội dung OCR. Các dịch vụ có thể tính phí cần được cho phép trước khi gửi. Nếu chỉ muốn tìm video thủ công, dùng QR mà không nhập khóa.
+3. Bấm **Gửi ảnh** để gọi hãng đã chọn. Chỉ tạo QR sau khi có kết quả nếu muốn đọc hướng dẫn đó trên điện thoại. Khi có lỗi, ứng dụng không tự gửi lại hoặc chuyển sang hãng khác.
+
+| Lựa chọn | Cách sử dụng |
+| --- | --- |
+| [OpenRouter](https://openrouter.ai/openrouter/free) | Mặc định dùng openrouter/free. Cần khóa và mô hình miễn phí đọc ảnh còn khả dụng. OpenRouter chuyển yêu cầu đến nhà cung cấp mô hình. |
+| [Ollama](https://docs.ollama.com/api/openai-compatibility) | Dùng mô hình ảnh đã cài trên PC, mặc định qwen3-vl:8b. Không cần khóa. |
+| [Groq](https://console.groq.com/docs/vision) | Chọn Groq nếu đã có khóa, kiểm tra hạn mức tài khoản. |
+| [Gemini](https://aistudio.google.com/docs/google-search) | Bật Google Search nếu cần tra web. Tùy chọn này mặc định tắt. |
+| [OpenAI](https://developers.openai.com/api/docs/models/gpt-4.1-mini), [Claude](https://platform.claude.com/docs/en/build-with-claude/vision), [Mistral](https://docs.mistral.ai/inference/conversations/vision) | Chọn mô hình nhận ảnh và dùng khóa API tương ứng. |
+
+Các hãng ngoài Gemini chỉ phân tích ảnh và văn bản. Câu trả lời có thể sai. Đối chiếu video, địa danh và hướng trên bản đồ trước khi di chuyển.
+
+### Giới hạn và lưu kết quả
+
+- Mặc định 20 lần gửi và 10.000 đồng dự trù mỗi ngày theo giờ máy, tính chung các hãng. Chỉnh trong **Ngân sách, nén ảnh và lưu kết quả**. Đặt ngân sách 0 đồng để chỉ dùng cấu hình OpenRouter miễn phí hoặc Ollama mặc định. Đặt 0 lượt để chặn mọi lần gọi mới.
+- Trước khi gọi dịch vụ có phí, ứng dụng kiểm tra số tiền dự trù từng lượt. Nếu có số token phù hợp cho mô hình mặc định, ứng dụng ước tính lại theo đơn giá tham khảo và tỷ giá giả định 26.000 đồng/USD. Với mô hình tùy chỉnh, tra web, lỗi sau khi gửi hoặc thiếu số liệu, ứng dụng giữ mức dự trù. Hãy chỉnh mức này theo giá của hãng. Giới hạn trong ứng dụng không đảm bảo hóa đơn thực tế. Hãy thiết lập thêm hạn mức tại nhà cung cấp nếu có.
+- Nén ảnh áp dụng cho bản gửi AI, cạnh dài tối đa 1280 px hoặc 2048 px nếu tắt chế độ nén. Chọn vùng nhỏ khi chữ khó đọc.
+- QuestLens lưu trên PC tối đa 30 câu trả lời cùng mã băm, chỉ dùng lại trong 7 ngày khi ảnh, câu hỏi, OCR và cấu hình khớp. Kết quả có thể chứa thông tin từ ảnh. Dùng **Xóa kết quả lưu** hoặc tắt lưu để xóa dữ liệu này. Dùng lại kết quả không tốn lượt.
 
 ## Everfrost • Tìm cửa hang có rương
 
