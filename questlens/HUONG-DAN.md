@@ -1,6 +1,6 @@
 # QuestLens • Hướng dẫn trên điện thoại
 
-Trong QuestLens 0.2.7, bấm Alt + Q hoặc Alt + S. Chọn **Đọc chữ** nếu muốn điền trước tên vùng, rồi chọn **Hướng dẫn · QR**. Kiểm tra lại địa danh và chọn loại mục tiêu.
+Trong QuestLens 0.2.8, bấm Alt + Q hoặc Alt + S. Chọn **Đọc chữ** nếu muốn điền trước tên vùng, rồi chọn **Hướng dẫn · QR**. Kiểm tra lại địa danh và chọn loại mục tiêu.
 
 ## Xem trên Android hoặc iPhone
 
@@ -14,7 +14,7 @@ Trong mục **Phân tích hình ảnh bằng AI**, chọn **Giữ ảnh để so
 
 ## Chọn AI và kiểm soát chi phí
 
-1. Mở **Cài đặt → Trợ lý AI**, chọn nhà cung cấp. Bấm **Lấy API key** ngay dưới ô nhập để mở trang chính thức trong trình duyệt mặc định. Đăng nhập, tạo khóa, dán vào QuestLens rồi bấm **Giữ khóa trong phiên**. Khi thoát hẳn, ứng dụng quên khóa. Chọn **Xóa** cạnh từng khóa để bỏ khóa ngay. Khóa không nằm trong mã QR.
+1. Mở **Cài đặt → Trợ lý AI**, chọn nhà cung cấp. Bấm **Lấy API key** ngay dưới ô nhập để mở trang chính thức trong trình duyệt mặc định. Đăng nhập, tạo khóa, dán vào QuestLens rồi bấm **Lưu trên máy** để dùng lại sau khi khởi động. Nếu dùng máy chung, chọn **Giữ khóa trong phiên** rồi thoát hẳn từ biểu tượng khay khi dùng xong. Chọn **Xóa** cạnh từng khóa để bỏ khóa ngay. Khóa không nằm trong mã QR.
 2. Sau khi chụp, mở **Hướng dẫn · QR → Phân tích hình ảnh bằng AI**. Kiểm tra ảnh, từ khóa và nội dung OCR. Các dịch vụ có thể tính phí cần được cho phép trước khi gửi. Nếu chỉ muốn tìm video thủ công, dùng QR mà không nhập khóa.
 3. Bấm **Gửi ảnh** để gọi hãng đã chọn. Chỉ tạo QR sau khi có kết quả nếu muốn đọc hướng dẫn đó trên điện thoại. Khi gặp lỗi hạn mức 402 hoặc 429, QuestLens có thể thử khóa kế tiếp và hãng dự phòng đã chọn.
 
@@ -28,9 +28,16 @@ Trong mục **Phân tích hình ảnh bằng AI**, chọn **Giữ ảnh để so
 
 Các hãng ngoài Gemini chỉ phân tích ảnh và văn bản. Câu trả lời có thể sai. Đối chiếu video, địa danh và hướng trên bản đồ trước khi di chuyển.
 
+### Quản lý khóa trên Windows
+
+- **Lưu trên máy** áp dụng cho các khóa vừa nhập. QuestLens mã hóa bằng Windows DPAPI theo tài khoản Windows hiện tại. Bản lưu nằm trong thư mục `%LOCALAPPDATA%\vn.zinit.questlens\keys`. Các ứng dụng chạy bằng cùng tài khoản Windows có thể giải mã nếu đọc được tệp. Không chia sẻ tài khoản hoặc thư mục này.
+- **Lưu máy** cạnh khóa đang dùng sẽ giữ riêng khóa đó cho lần sau. **Chỉ phiên** bỏ bản lưu trên máy, dùng tiếp trong RAM đến khi thoát hẳn. **Xóa** bỏ khóa trong QuestLens kể cả bản lưu. Nếu cần thu hồi khóa tại nhà cung cấp, hãy mở trang quản lý API của hãng.
+- Tắt cửa sổ có thể chỉ thu ứng dụng vào khay. Để kiểm tra, chọn **Thoát QuestLens** ở khay, mở lại và kiểm tra các dòng **Đã lưu trên máy**. Thao tác này không gọi AI.
+- Trong **Hãng dự phòng**, số khóa sẵn sàng chỉ tính khóa đã nhập và không trong thời gian chờ. Ứng dụng không gọi API để kiểm tra số dư.
+
 ### Dùng nhiều khóa và nhiều hãng
 
-1. Tại **Cài đặt → Trợ lý AI**, chọn một hãng. Dán khóa đầu tiên, bấm **+ Thêm khóa** cho mỗi khóa bổ sung rồi **Giữ khóa trong phiên**. Lặp lại với từng hãng muốn sử dụng. Không nhập lại các khóa đang có trong danh sách.
+1. Tại **Cài đặt → Trợ lý AI**, chọn một hãng. Dán khóa đầu tiên, bấm **+ Thêm khóa** cho mỗi khóa bổ sung rồi chọn **Lưu trên máy** hoặc **Giữ khóa trong phiên**. Lặp lại với từng hãng muốn sử dụng. Không nhập lại các khóa đang có trong danh sách.
 2. Chọn lại hãng chính. Bấm **Ưu tiên** ở khóa muốn thử trước. Khi một khóa thành công, ứng dụng ưu tiên khóa đó cho lần sau trong cùng hãng.
 3. Mở **Hãng dự phòng** của hãng chính, thêm từng hãng theo thứ tự muốn thử. Ví dụ, nếu Groq là hãng chính thì thêm OpenRouter rồi Google Gemini. Bấm **↑ Lên** để đổi thứ tự. Danh sách dự phòng được lưu riêng cho từng hãng chính. Không thêm hãng nào nếu không muốn gửi ảnh sang dịch vụ khác.
 4. Khi gửi, kiểm tra danh sách dự phòng và bật **Cho phép dự phòng có thể tính phí** nếu cần. Nếu bỏ chọn, dịch vụ dự phòng có thể tính phí sẽ được bỏ qua. Mỗi hãng nhận cùng ảnh, câu hỏi và OCR khi đến lượt. Google Search chỉ dùng khi đã bật cho Gemini. Khóa không chuyển giữa các hãng.
