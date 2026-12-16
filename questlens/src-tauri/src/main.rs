@@ -1,4 +1,4 @@
-#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+#![windows_subsystem = "windows"]
 use questlens_core::Page;
 use tauri::{
     menu::MenuBuilder,
@@ -15,7 +15,7 @@ fn open_controller(state: tauri::State<'_, Controller>) -> Result<bool, String> 
 }
 
 #[tauri::command]
-fn minimize_to_tray(window: tauri::WebviewWindow) -> tauri::Result<()> {
+async fn minimize_to_tray(window: tauri::WebviewWindow) -> tauri::Result<()> {
     window.destroy()
 }
 
