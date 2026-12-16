@@ -7,6 +7,7 @@ mod hidhide;
 mod generic_hid;
 mod pad;
 mod tester;
+mod tray;
 mod update;
 use eframe::egui::{self, Color32, RichText, Stroke, Vec2};
 use engine::{Shared, State};
@@ -67,6 +68,7 @@ struct App {
     settings: Settings,
     hide: hidhide::Panel,
     updater: update::Panel,
+    tray: tray::Tray,
     logo: egui::TextureHandle,
     tab: usize,
 }
@@ -130,6 +132,7 @@ impl App {
             worker,
             hide: Default::default(),
             updater: Default::default(),
+            tray: tray::Tray::new(ctx.clone()),
             logo,
             tab: 0,
         }
@@ -280,6 +283,9 @@ impl eframe::App for App {
             .show(ctx, |ui| {
                 ui.horizontal_wrapped(|ui| {
                     self.updater.button(ui);
+                    if ui.button("Ẩn xuống khay").clicked() {
+                        self.tray.hide_to_tray(ctx);
+                    }
                     if !self.updater.status().is_empty() {
                         ui.label(self.updater.status());
                     }
