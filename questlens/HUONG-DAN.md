@@ -1,6 +1,6 @@
 # QuestLens • Hướng dẫn trên điện thoại
 
-Trong QuestLens 0.2.6, bấm Alt + Q hoặc Alt + S. Chọn **Đọc chữ** nếu muốn điền trước tên vùng, rồi chọn **Hướng dẫn · QR**. Kiểm tra lại địa danh và chọn loại mục tiêu.
+Trong QuestLens 0.2.7, bấm Alt + Q hoặc Alt + S. Chọn **Đọc chữ** nếu muốn điền trước tên vùng, rồi chọn **Hướng dẫn · QR**. Kiểm tra lại địa danh và chọn loại mục tiêu.
 
 ## Xem trên Android hoặc iPhone
 
@@ -14,9 +14,9 @@ Trong mục **Phân tích hình ảnh bằng AI**, chọn **Giữ ảnh để so
 
 ## Chọn AI và kiểm soát chi phí
 
-1. Mở **Cài đặt → Trợ lý AI**, chọn nhà cung cấp. Bấm **Lấy API key** ngay dưới ô nhập để mở trang chính thức trong trình duyệt mặc định. Đăng nhập, tạo khóa, dán vào QuestLens rồi bấm **Giữ khóa trong phiên**. Khi thoát hẳn, ứng dụng quên khóa. Chọn **Xóa khóa** để xóa ngay. Khóa không nằm trong mã QR.
+1. Mở **Cài đặt → Trợ lý AI**, chọn nhà cung cấp. Bấm **Lấy API key** ngay dưới ô nhập để mở trang chính thức trong trình duyệt mặc định. Đăng nhập, tạo khóa, dán vào QuestLens rồi bấm **Giữ khóa trong phiên**. Khi thoát hẳn, ứng dụng quên khóa. Chọn **Xóa** cạnh từng khóa để bỏ khóa ngay. Khóa không nằm trong mã QR.
 2. Sau khi chụp, mở **Hướng dẫn · QR → Phân tích hình ảnh bằng AI**. Kiểm tra ảnh, từ khóa và nội dung OCR. Các dịch vụ có thể tính phí cần được cho phép trước khi gửi. Nếu chỉ muốn tìm video thủ công, dùng QR mà không nhập khóa.
-3. Bấm **Gửi ảnh** để gọi hãng đã chọn. Chỉ tạo QR sau khi có kết quả nếu muốn đọc hướng dẫn đó trên điện thoại. Khi có lỗi, ứng dụng không tự gửi lại hoặc chuyển sang hãng khác.
+3. Bấm **Gửi ảnh** để gọi hãng đã chọn. Chỉ tạo QR sau khi có kết quả nếu muốn đọc hướng dẫn đó trên điện thoại. Khi gặp lỗi hạn mức 402 hoặc 429, QuestLens có thể thử khóa kế tiếp và hãng dự phòng đã chọn.
 
 | Lựa chọn | Cách sử dụng |
 | --- | --- |
@@ -27,6 +27,14 @@ Trong mục **Phân tích hình ảnh bằng AI**, chọn **Giữ ảnh để so
 | [OpenAI](https://developers.openai.com/api/docs/models/gpt-4.1-mini), [Claude](https://platform.claude.com/docs/en/build-with-claude/vision), [Mistral](https://docs.mistral.ai/inference/conversations/vision) | Chọn mô hình nhận ảnh và dùng khóa API tương ứng. |
 
 Các hãng ngoài Gemini chỉ phân tích ảnh và văn bản. Câu trả lời có thể sai. Đối chiếu video, địa danh và hướng trên bản đồ trước khi di chuyển.
+
+### Dùng nhiều khóa và nhiều hãng
+
+1. Tại **Cài đặt → Trợ lý AI**, chọn một hãng. Dán khóa đầu tiên, bấm **+ Thêm khóa** cho mỗi khóa bổ sung rồi **Giữ khóa trong phiên**. Lặp lại với từng hãng muốn sử dụng. Không nhập lại các khóa đang có trong danh sách.
+2. Chọn lại hãng chính. Bấm **Ưu tiên** ở khóa muốn thử trước. Khi một khóa thành công, ứng dụng ưu tiên khóa đó cho lần sau trong cùng hãng.
+3. Mở **Hãng dự phòng** của hãng chính, thêm từng hãng theo thứ tự muốn thử. Ví dụ, nếu Groq là hãng chính thì thêm OpenRouter rồi Google Gemini. Bấm **↑ Lên** để đổi thứ tự. Danh sách dự phòng được lưu riêng cho từng hãng chính. Không thêm hãng nào nếu không muốn gửi ảnh sang dịch vụ khác.
+4. Khi gửi, kiểm tra danh sách dự phòng và bật **Cho phép dự phòng có thể tính phí** nếu cần. Nếu bỏ chọn, dịch vụ dự phòng có thể tính phí sẽ được bỏ qua. Mỗi hãng nhận cùng ảnh, câu hỏi và OCR khi đến lượt. Google Search chỉ dùng khi đã bật cho Gemini. Khóa không chuyển giữa các hãng.
+5. Khi gặp 402 hoặc 429, khóa tạm nghỉ theo thời gian máy chủ yêu cầu, mặc định 60 giây. Các khóa cùng tài khoản có thể chung hạn mức. Mỗi khóa chỉ thử tối đa một lần cho một yêu cầu. Lỗi mạng, sai khóa và lỗi quyền truy cập sẽ dừng. Mỗi lần thử tính một lượt, kể cả 402 và 429. Hai lỗi này được hoàn lại phần dự trù tiền trong ứng dụng.
 
 ### Giới hạn và lưu kết quả
 
