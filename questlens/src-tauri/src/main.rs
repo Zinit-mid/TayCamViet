@@ -7,11 +7,30 @@ use tauri::{
 };
 use tay_cam_viet::Controller;
 
+mod lens;
+use lens::lens;
+use serde_json::Value;
 #[tauri::command]
-fn open_controller(state: tauri::State<'_, Controller>) -> Result<bool, String> {
-    state
-        .launch()
-        .map_err(|e| format!("Không mở được TayCamViet.exe trong thư mục QuestLens. {e}"))
+fn pad(
+    state: tauri::State<'_, Controller>,
+    cmd: String,
+    data: Option<Value>,
+) -> Result<Value, String> {
+    state.command(&cmd, data.unwrap_or_default())
+}
+#[tauri::command]
+async fn hid(
+    app: tauri::AppHandle,
+    cmd: String,
+    key: Option<String>,
+    on: Option<bool>,
+) -> Result<Value, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        app.state::<Controller>()
+            .hid(&cmd, &key.unwrap_or_default(), on.unwrap_or(false))
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
@@ -36,10 +55,13 @@ fn show(app: &tauri::AppHandle, id: &str) -> tauri::Result<()> {
     window.set_focus()
 }
 fn main() {
+    if tay_cam_viet::driver_setup::handle_command() {
+        return;
+    }
     tauri::Builder::default()
-        .manage(Controller::default())
-        .invoke_handler(tauri::generate_handler![open_controller, minimize_to_tray])
+        .invoke_handler(tauri::generate_handler![pad, hid, lens, minimize_to_tray])
         .setup(|app| {
+            lens::setup(app.handle());
             let menu = MenuBuilder::new(app)
                 .text("home", "Mở QuestLens")
                 .text("controller", "Tay Cầm Việt")
@@ -55,6 +77,7 @@ fn main() {
                 .on_menu_event(|app, event| {
                     let id = event.id().as_ref();
                     if id == "exit" {
+                        app.state::<Controller>().stop();
                         app.exit(0)
                     } else if let Err(err) = show(app, id) {
                         eprintln!("{err}")

@@ -14,6 +14,7 @@ use windows_sys::Win32::{
 
 #[derive(Default)]
 pub struct State {
+    pub on_pad: Option<Box<dyn FnMut(Pad) + Send>>,
     pub devices: BTreeMap<usize, (String, Pad, bool)>,
     pub selected: Option<usize>,
     pub test_device: Option<usize>,
@@ -34,6 +35,7 @@ impl State {
         let Some(device) = self.devices.get_mut(&id) else { return false; };
         device.1 = pad;
         device.2 = true;
+        if self.selected == Some(id) { if let Some(callback) = self.on_pad.as_mut() { callback(pad); } }
         if let Some(test) = self.test.as_mut().filter(|test| test.device == id) {
             test.sample(pad);
         }
@@ -461,3 +463,4 @@ fn poll_xinput(s: &mut State, target: &mut Option<Target>) {
         s.record_input(id, pad);
     }
 }
+

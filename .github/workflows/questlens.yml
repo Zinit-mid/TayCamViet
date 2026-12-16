@@ -25,7 +25,8 @@ jobs:
       - run: cargo build --locked --workspace --release --features questlens/custom-protocol
       - run: |
           New-Item -ItemType Directory package
-          Copy-Item target/release/QuestLens.exe,target/release/TayCamViet.exe package/
+          Copy-Item target/release/QuestLens.exe package/
+          if (Test-Path target/release/WebView2Loader.dll) { Copy-Item target/release/WebView2Loader.dll package/ }
           $p = Start-Process package/QuestLens.exe -PassThru
           Start-Sleep 8
           if ($p.HasExited -or !$p.MainWindowHandle) { throw "Hub startup failed" }

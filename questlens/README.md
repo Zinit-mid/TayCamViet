@@ -1,43 +1,45 @@
-# QuestLens cho Windows x64
+# QuestLens 0.2.0 • Windows x64
 
-Bản thử nghiệm giai đoạn 1. Giữ nguyên dự án TayCamViet ở gốc kho. Tải cả nhánh để có đủ mã và tài nguyên.
+Giải nén cả thư mục, đóng bản Tay Cầm Việt chạy riêng và mở QuestLens.exe. Cần WebView2 Runtime. Giữ WebView2Loader.dll cạnh EXE nếu có. Khi đóng Hub bằng X hoặc thu vào khay, bộ nhận tay cầm và phím tắt vẫn chạy. Để dừng hẳn, nhấp phải biểu tượng khay và chọn Thoát QuestLens.
 
-## Cấu trúc
+## Tay Cầm Việt
 
-| Đường dẫn tương đối từ questlens | Trách nhiệm |
-|---|---|
-| src/main.tsx, src/style.css | Hub React, TypeScript và Tailwind |
-| src-tauri/src/main.rs | Lệnh Tauri, menu khay và vòng đời WebView |
-| src-tauri/capabilities | Giới hạn lắng nghe sự kiện cho cửa sổ main |
-| crates/questlens-core/src/lib.rs | Điều hướng, kiểm thử độc lập |
-| crates/tay-cam-viet | Quản lý tiến trình con, dùng chung kiểu Pad và biên dịch ../src/main.rs từ dự án gốc |
-| ../src/engine.rs | Nhận trạng thái tay cầm trong ứng dụng gốc |
-| ../vendor và ../driver-package | Thư viện và tài nguyên của Tay Cầm Việt |
+- Mở trang **Tay Cầm Việt → Thiết bị**, chọn tay cầm và nhấn nút. Quét lại nếu cần. Với XInput, game nhận trực tiếp. Ánh xạ đầu ra Xbox chỉ áp dụng cho đường giả lập ViGEm, cần có trình điều khiển tương thích.
+- Mở **Hồ sơ → Tạo bản sao**, đổi tên, chỉnh vùng chết và ánh xạ, nhấn **Lưu và áp dụng** trước khi thoát trang. Dùng chung %APPDATA%/TayCamViet/cau-hinh.json với bản cũ. Khi thử nghiệm nên sao lưu tệp này trước.
+- **Kiểm tra → Bắt đầu đo lại** để đếm lần bấm, nhả và theo dõi biên độ analog. **Nhật ký** hiển thị các sự kiện kết nối.
+- **HidHide** dùng trình điều khiển và cấu hình chung của Windows. Kiểm tra đúng ứng dụng được phép trước khi ẩn thiết bị. Không cần thay đổi HidHide để dùng phím tắt.
+- Không chạy trình cập nhật cũ vì gói của nó dành riêng cho TayCamViet.exe. Chưa có trình cập nhật cho gói hợp nhất.
 
-## Build từ thư mục questlens
+## Chụp và xem ảnh
 
-Windows x64, Rust stable MSVC, Visual Studio C++ Build Tools, Windows SDK, Node 22 và WebView2 Runtime.
+| Bàn phím | Tay cầm mặc định | Tác vụ |
+|---|---|---|
+| Alt + Q | LB + RB + Back | Chụp vùng x = 65%, y = 10%, rộng 35%, cao 35% |
+| Alt + S | Chưa gán | Kéo chuột chọn vùng trên màn hình chính. Esc hoặc chuột phải để hủy |
+| Alt + H | LB + RB + Start | Bật/tắt khung xem trước |
+| Esc | | Đóng khung đang được focus |
 
-```powershell
+Dùng Cài đặt để đổi tổ hợp trên tay cầm đang chọn. Phím vật lý được nhận trước bước ánh xạ. Có thể kiểm tra xung đột Alt trong Cài đặt. Dùng game dạng cửa sổ không viền trên màn hình chính chưa xoay. Thu Hub trước khi chụp. Kéo tiêu đề để di chuyển khung xem. Ảnh gần nhất nằm trong RAM cho đến khi chụp tiếp hoặc thoát hẳn. Chưa có OCR, tra cứu hay gửi ảnh lên đám mây.
+
+## Kiến trúc
+
+- src/Controller.tsx hiển thị năm thẻ trong Hub. src/main.tsx hiển thị Hub, HUD và lớp chọn vùng.
+- src-tauri/src/main.rs quản lý tray và lệnh. lens.rs đăng ký phím tắt, nhận cạnh nhấn và xếp lệnh qua kênh có giới hạn.
+- crates/tay-cam-viet dùng lại các module Rust của thư mục src ở gốc kho. Không biên dịch cửa sổ eframe độc lập. src/engine.rs có callback tùy chọn chỉ nhận tay cầm đã chọn.
+- crates/questlens-core xử lý vùng chọn theo tỉ lệ, chống lặp và chụp DXGI theo yêu cầu. Không giữ thiết bị D3D11 khi rảnh.
+
+## Kiểm tra và đóng gói
+
+Lấy cả nhánh questlens/hub, gồm vendor, assets và driver-package. Trong thư mục questlens với Rust MSVC, Windows SDK và Node 22, chạy lần lượt
+
+~~~powershell
 npm ci
 npm run build
 cargo test --locked --workspace
-cargo build --locked --workspace --release --features questlens/custom-protocol
+cargo build --locked --release --workspace --features questlens/custom-protocol
 .\target\release\QuestLens.exe
-```
+~~~
 
-Giữ QuestLens.exe và TayCamViet.exe cùng thư mục có quyền ghi. Cập nhật trong cửa sổ tay cầm chỉ áp dụng cho Tay Cầm Việt. Thoát bản tay cầm đang chạy trước khi thử để tránh hai tiến trình cùng xử lý thiết bị.
+Kiểm thử trình duyệt dùng mô phỏng IPC. Cài Playwright trong môi trường kiểm thử, cài Chromium bằng npx playwright install chromium, phục vụ dist qua HTTP cổng 5178 rồi chạy node tests/hub.cjs. Có thể đặt CHROME_BIN cho Chromium có sẵn.
 
-## Kiểm thử trước giai đoạn 2
-
-- Mở Hub, chọn Tay Cầm Việt hai lần. Kiểm tra chỉ có một tiến trình con do Hub mở, hồ sơ cũ còn nguyên, kiểm tra nút bằng USB và Bluetooth.
-- Thu vào khay, xác nhận cửa sổ bị hủy. Nhấp trái mở Hub, nhấp phải thử cả ba mục. Lặp lại sau khi đóng bằng X.
-- Thoát Hub từ khay. Tay Cầm Việt có vòng đời riêng và cần thoát riêng.
-- Ghi RAM, CPU và GPU khi rảnh trong 60 giây. Chưa có số đo hoặc xác nhận trên máy chơi game.
-
-## Lộ trình chưa triển khai
-
-2. Thêm overlay và bộ chọn vùng trong src-tauri. Dùng windows-rs cho hotkey và DXGI. Chuyển cạnh nhấn từ engine qua named pipe giới hạn người dùng hiện tại. Kiểm thử DPI khác nhau, nhiều màn hình và giữ nút không lặp.
-3. Thêm profiles/crimson_desert.json cùng các module profile, ocr và store trong questlens-core. Kiểm thử OCR, FTS5 theo game và đo thời gian truy vấn cache dưới 200 ms.
-4. Thêm Vision và tìm nguồn web, YouTube khi thiếu dữ liệu. Khóa trong Windows Credential Manager. Chỉ gửi vùng đã chọn khi người dùng bật dịch vụ. Kiểm thử mất mạng, lỗi 429 và cache hit không gọi API.
-5. Thêm ba tầng gợi ý, Markdown đã lọc, trình phát chỉ tải khi mở, timestamp, QR và cài đặt. Kiểm thử đóng overlay dừng phát và giải phóng WebView.
+Trước khi phát hành cần chạy trên Windows thật với USB, Bluetooth, nhiều tay cầm, ViGEm, HidHide, đóng/mở từ khay, đổi DPI và chụp khi game đang chạy. Xác nhận giữ tổ hợp chỉ tạo một lần chụp. Đo CPU, GPU và RAM khi rảnh.
