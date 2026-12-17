@@ -1,12 +1,15 @@
-# QuestLens • Hướng dẫn trên điện thoại
+# QuestLens 0.2.9 • Trang web điện thoại
 
-Trong QuestLens 0.2.8, bấm Alt + Q hoặc Alt + S. Chọn **Đọc chữ** nếu muốn điền trước tên vùng, rồi chọn **Hướng dẫn · QR**. Kiểm tra lại địa danh và chọn loại mục tiêu.
+1. Chạy QuestLens.exe trong thư mục có quyền ghi. Ứng dụng tự tạo tệp QuestLens-Desktop-0.2.9.exe bên cạnh. Luôn mở QuestLens.exe để web và cập nhật hoạt động.
+2. Chọn **Bật trang web → Sao chép link**. Mở liên kết trên Chrome hoặc Safari cùng mạng riêng với PC và lưu dấu trang. Nếu Windows hỏi về tường lửa, chỉ cho phép mạng riêng.
+3. Chụp bằng Alt + Q hoặc Alt + S, bấm **Chia sẻ**. Giữ trang mở để tự nhận ảnh và tìm hướng dẫn. Nếu chuyển ứng dụng, trở lại trang để xem kết quả mới nhất.
+4. **Dừng chia sẻ** hủy liên kết. Nội dung đã tải có thể vẫn còn trên điện thoại. Khi thoát hẳn QuestLens, web ngừng hoạt động. Bật lại trang khi mở ứng dụng. Nếu địa chỉ PC thay đổi, sao chép lại liên kết. HTTP nội bộ không mã hóa. Ai có liên kết trong mạng đều có thể xem ảnh đã chia sẻ.
 
-## Xem trên Android hoặc iPhone
+## Tìm video
 
-1. Cho PC và điện thoại dùng cùng mạng riêng đáng tin cậy. PC có thể dùng dây mạng. Nếu Windows hỏi, chỉ cho phép ứng dụng trên mạng riêng.
-2. Chọn **Tạo QR chia sẻ ảnh và hướng dẫn** rồi quét bằng camera điện thoại. Mở trang bằng Chrome hoặc Safari. Liên kết HTTP nội bộ có hiệu lực tối đa 30 phút khi ứng dụng đang chạy. Ai có liên kết và truy cập được mạng nội bộ cũng có thể xem ảnh. Kết nối này không mã hóa.
-3. Đổi từ khóa trên điện thoại để tìm video hoặc bài viết. Trang giữ ảnh tại thời điểm chia sẻ. Khi đổi ảnh hoặc có kết quả mới, tạo QR mới. Nút **Dừng chia sẻ** ngăn tải trang lần sau, không xóa nội dung đã mở trên điện thoại.
+Nếu ảnh chỉ có tên Everfrost và biểu tượng rương, hãy chụp bản đồ lớn có tên địa điểm gần rương hoặc sửa từ khóa trên điện thoại. Kết quả khớp theo tên chưa xác nhận được đường vào đúng rương.
+
+Danh mục cục bộ dùng các mốc trong [video của Mastah Gaming](https://www.youtube.com/watch?v=TeKNT7zTB8g). Để tìm thêm video, mở **Tìm trên YouTube** trên PC và nhập khóa YouTube Data API v3. Khóa này chỉ giữ trong phiên. Tìm trực tuyến gửi từ khóa đến Google và sử dụng hạn mức của khóa.
 
 ## Đối chiếu địa hình với bản đồ lớn
 
@@ -14,9 +17,9 @@ Trong mục **Phân tích hình ảnh bằng AI**, chọn **Giữ ảnh để so
 
 ## Chọn AI và kiểm soát chi phí
 
-1. Mở **Cài đặt → Trợ lý AI**, chọn nhà cung cấp. Bấm **Lấy API key** ngay dưới ô nhập để mở trang chính thức trong trình duyệt mặc định. Đăng nhập, tạo khóa, dán vào QuestLens rồi bấm **Lưu trên máy** để dùng lại sau khi khởi động. Nếu dùng máy chung, chọn **Giữ khóa trong phiên** rồi thoát hẳn từ biểu tượng khay khi dùng xong. Chọn **Xóa** cạnh từng khóa để bỏ khóa ngay. Khóa không nằm trong mã QR.
-2. Sau khi chụp, mở **Hướng dẫn · QR → Phân tích hình ảnh bằng AI**. Kiểm tra ảnh, từ khóa và nội dung OCR. Các dịch vụ có thể tính phí cần được cho phép trước khi gửi. Nếu chỉ muốn tìm video thủ công, dùng QR mà không nhập khóa.
-3. Bấm **Gửi ảnh** để gọi hãng đã chọn. Chỉ tạo QR sau khi có kết quả nếu muốn đọc hướng dẫn đó trên điện thoại. Khi gặp lỗi hạn mức 402 hoặc 429, QuestLens có thể thử khóa kế tiếp và hãng dự phòng đã chọn.
+1. Mở **Cài đặt → Trợ lý AI**, chọn nhà cung cấp. Bấm **Lấy API key** ngay dưới ô nhập để mở trang chính thức trong trình duyệt mặc định. Đăng nhập, tạo khóa, dán vào QuestLens rồi bấm **Lưu trên máy** để dùng lại sau khi khởi động. Nếu dùng máy chung, chọn **Giữ khóa trong phiên** rồi thoát hẳn từ biểu tượng khay khi dùng xong. Chọn **Xóa** cạnh từng khóa để bỏ khóa ngay. Khóa không gửi đến điện thoại.
+2. Sau khi chụp, mở **Hướng dẫn → Phân tích hình ảnh bằng AI**. Kiểm tra ảnh, từ khóa và nội dung OCR. Các dịch vụ có thể tính phí cần được cho phép trước khi gửi. Nếu chỉ muốn tìm video thủ công, bấm Chia sẻ mà không nhập khóa.
+3. Bấm **Gửi ảnh** để gọi hãng đã chọn. Bấm Chia sẻ sau khi có kết quả nếu muốn đọc hướng dẫn đó trên điện thoại. Khi gặp lỗi hạn mức 402 hoặc 429, QuestLens có thể thử khóa kế tiếp và hãng dự phòng đã chọn.
 
 | Lựa chọn | Cách sử dụng |
 | --- | --- |
@@ -50,15 +53,3 @@ Các hãng ngoài Gemini chỉ phân tích ảnh và văn bản. Câu trả lờ
 - Nén ảnh áp dụng cho bản gửi AI, cạnh dài tối đa 1280 px hoặc 2048 px nếu tắt chế độ nén. Chọn vùng nhỏ khi chữ khó đọc.
 - QuestLens lưu trên PC tối đa 30 câu trả lời cùng mã băm, chỉ dùng lại trong 7 ngày khi ảnh, câu hỏi, OCR và cấu hình khớp. Kết quả có thể chứa thông tin từ ảnh. Dùng **Xóa kết quả lưu** hoặc tắt lưu để xóa dữ liệu này. Dùng lại kết quả không tốn lượt.
 
-## Everfrost • Tìm cửa hang có rương
-
-Đối chiếu chữ N trên la bàn trước khi xác định hướng. Dấu rương cho biết hướng đến mục tiêu trên mặt phẳng. Nếu đi đến đúng dấu mà không thấy rương, kiểm tra chân vách và tầng thấp hơn. So sánh vị trí bản đồ ở đầu từng video trước khi di chuyển.
-
-| Dấu hiệu | Xem video |
-| --- | --- |
-| Hai vách nhô như móng vuốt, đá xếp ở chân thác | [Frostclaw Cave · 10:05](https://www.youtube.com/watch?v=TeKNT7zTB8g&t=605s) |
-| Hang rất tối sau màn nước, giáp thân Fallen Kingdom | [Frozen Soul Cave](https://www.youtube.com/watch?v=YmnSvDW9p30) |
-| Nước lấp lánh trong hang, găng tay Fallen Kingdom | [Starlight Storm Cave](https://www.youtube.com/watch?v=GBotGEaXx9E) |
-| Phía tây, đối chiếu kho báu số 2 | [Everfrost Cave](https://www.youtube.com/watch?v=1vtx_tkn0y8) |
-
-[Địa danh Everfrost](https://thegameswiki.com/crimson-desert/wiki/everfrost) · [Frostclaw Cave](https://wiki.eso-ui.com/index.php/Crimson_Desert:Frostclaw_Cave) · [Bản đồ tương tác](https://thegameswiki.com/crimson-desert/map?c=landmarks)
