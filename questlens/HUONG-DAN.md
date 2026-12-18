@@ -1,6 +1,15 @@
-# QuestLens 0.2.9 • Trang web điện thoại
+# QuestLens 0.3.0 • Tìm bằng ảnh
 
-1. Chạy QuestLens.exe trong thư mục có quyền ghi. Ứng dụng tự tạo tệp QuestLens-Desktop-0.2.9.exe bên cạnh. Luôn mở QuestLens.exe để web và cập nhật hoạt động.
+Chụp bằng **Alt + Q** hoặc **Alt + S** rồi chọn **Tìm bằng ảnh**. Nút này gửi ảnh gốc qua luồng AI đã cấu hình mà không cần đọc chữ trước. Chọn nhà cung cấp ở **Cài đặt → Trợ lý AI**. Với mô hình mặc định được đánh dấu miễn phí hoặc chạy cục bộ, thao tác tìm có thể gửi ngay. Dịch vụ trả phí cần xác nhận. Hãy kiểm tra vùng chụp trước khi bấm.
+
+Khi trang web đang bật, kết quả AI và ảnh tự chuyển tới trang điện thoại. Nếu chưa bật, bấm **Chia sẻ** sau khi phân tích. Có thể dùng **Hướng dẫn** để chọn mục tiêu hoặc giữ thêm ảnh bản đồ. Tìm video dựa trên địa danh, chủ đề và thông tin mô tả, chưa xác nhận nội dung từng khung hình.
+
+- **Đọc chữ** thử tối đa ba cách xử lý ảnh trên máy và ưu tiên kết quả có từ rõ ràng. Chữ quá nhỏ hoặc thiếu gói ngôn ngữ Windows vẫn có thể sai.
+- **Hướng dẫn → Google Lens** sao chép ảnh vào bộ nhớ tạm và mở trang Google Lens. Nhấn Ctrl + V để gửi ảnh cho Google. Kết quả Lens nằm trong trình duyệt.
+
+## Kết nối điện thoại
+
+1. Chạy QuestLens.exe trong thư mục có quyền ghi. Ứng dụng tự tạo tệp QuestLens-Desktop-0.3.0.exe bên cạnh. Luôn mở QuestLens.exe để web và cập nhật hoạt động.
 2. Chọn **Bật trang web → Sao chép link**. Mở liên kết trên Chrome hoặc Safari cùng mạng riêng với PC và lưu dấu trang. Nếu Windows hỏi về tường lửa, chỉ cho phép mạng riêng.
 3. Chụp bằng Alt + Q hoặc Alt + S, bấm **Chia sẻ**. Giữ trang mở để tự nhận ảnh và tìm hướng dẫn. Nếu chuyển ứng dụng, trở lại trang để xem kết quả mới nhất.
 4. **Dừng chia sẻ** hủy liên kết. Nội dung đã tải có thể vẫn còn trên điện thoại. Khi thoát hẳn QuestLens, web ngừng hoạt động. Bật lại trang khi mở ứng dụng. Nếu địa chỉ PC thay đổi, sao chép lại liên kết. HTTP nội bộ không mã hóa. Ai có liên kết trong mạng đều có thể xem ảnh đã chia sẻ.
