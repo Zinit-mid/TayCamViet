@@ -1,4 +1,12 @@
-# QuestLens 0.3.0 • Tìm bằng ảnh
+# QuestLens 0.3.1 • Hỏi về ảnh vừa chụp
+
+Sau khi chụp, chọn **Hướng dẫn**. Gõ câu hỏi, chẳng hạn “Tôi đứng dưới vách đá, lối vào rương nằm phía nào?” rồi bấm **Phân tích và trả lời**. Ô tên địa điểm hoặc nhiệm vụ chỉ dùng để điền tên riêng nếu biết. Nếu chưa biết tên, để trống để AI đọc ảnh.
+
+Khi web đang bật, điện thoại nhận ảnh và hướng dẫn. Ứng dụng ưu tiên mục tiêu bạn chọn, sau đó mới dùng loại mục tiêu do AI nhận diện. Nếu chỉ thấy tên vùng rộng như Everfrost, hãy giữ ảnh hiện tại và chụp thêm bản đồ lớn. Ảnh giữ lại chỉ được chuyển sang lần chụp kế tiếp.
+
+Kết quả YouTube trực tuyến có dữ liệu được dùng lại trong 5 phút cho cùng truy vấn trong cửa sổ xem ảnh. Nếu tìm trực tuyến lỗi, ứng dụng vẫn gửi hướng dẫn đã có. Dừng chia sẻ để thu hồi đường dẫn khi dùng xong.
+
+## Tìm nhanh bằng ảnh
 
 Chụp bằng **Alt + Q** hoặc **Alt + S** rồi chọn **Tìm bằng ảnh**. Nút này gửi ảnh gốc qua luồng AI đã cấu hình mà không cần đọc chữ trước. Chọn nhà cung cấp ở **Cài đặt → Trợ lý AI**. Với mô hình mặc định được đánh dấu miễn phí hoặc chạy cục bộ, thao tác tìm có thể gửi ngay. Dịch vụ trả phí cần xác nhận. Hãy kiểm tra vùng chụp trước khi bấm.
 
@@ -9,7 +17,7 @@ Khi trang web đang bật, kết quả AI và ảnh tự chuyển tới trang đ
 
 ## Kết nối điện thoại
 
-1. Chạy QuestLens.exe trong thư mục có quyền ghi. Ứng dụng tự tạo tệp QuestLens-Desktop-0.3.0.exe bên cạnh. Luôn mở QuestLens.exe để web và cập nhật hoạt động.
+1. Chạy QuestLens.exe trong thư mục có quyền ghi. Ứng dụng tự tạo tệp QuestLens-Desktop-0.3.1.exe bên cạnh. Luôn mở QuestLens.exe để web và cập nhật hoạt động.
 2. Chọn **Bật trang web → Sao chép link**. Mở liên kết trên Chrome hoặc Safari cùng mạng riêng với PC và lưu dấu trang. Nếu Windows hỏi về tường lửa, chỉ cho phép mạng riêng.
 3. Chụp bằng Alt + Q hoặc Alt + S, bấm **Chia sẻ**. Giữ trang mở để tự nhận ảnh và tìm hướng dẫn. Nếu chuyển ứng dụng, trở lại trang để xem kết quả mới nhất.
 4. **Dừng chia sẻ** hủy liên kết. Nội dung đã tải có thể vẫn còn trên điện thoại. Khi thoát hẳn QuestLens, web ngừng hoạt động. Bật lại trang khi mở ứng dụng. Nếu địa chỉ PC thay đổi, sao chép lại liên kết. HTTP nội bộ không mã hóa. Ai có liên kết trong mạng đều có thể xem ảnh đã chia sẻ.
